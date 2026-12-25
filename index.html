@@ -22,6 +22,14 @@
     <meta property="og:image:alt" content="ESSENTIAL FILES over crossing ribbons of violet particles">
     <meta name="twitter:card" content="summary_large_image">
 
+    <!-- Picks the theme before anything is drawn, so a dark page never starts out light -->
+    <script>
+        try {
+            document.documentElement.classList.toggle("dark", localStorage.getItem("theme") !== "light");
+        } catch {
+            document.documentElement.classList.add("dark");
+        }
+    </script>
     <link rel="stylesheet" href="site/style.css">
 </head>
 

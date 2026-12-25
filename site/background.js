@@ -240,8 +240,8 @@
     }
 
     function readTheme() {
-        dark = document.body.classList.contains("dark");
-        const hex = getComputedStyle(document.body).getPropertyValue("--bg").trim();
+        dark = document.documentElement.classList.contains("dark");
+        const hex = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
         paper = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
         for (const lens of lenses) if (lens.renderer) lens.setTint(tint());
     }
@@ -291,7 +291,7 @@
     canvas.addEventListener("webglcontextlost", () => { canvas.style.display = "none"; });
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", () => restartWatch(1000));
-    new MutationObserver(readTheme).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(readTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
     resize();
     readTheme();

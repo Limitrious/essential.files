@@ -20,6 +20,7 @@
 }
 
 :root {
+    color-scheme: light;
     --primary: #0051c3;
     --text: #000000;
     --text-secondary: #404040;
@@ -29,7 +30,8 @@
     --card-border: rgba(0, 0, 0, 0.08);
 }
 
-body.dark {
+html.dark {
+    color-scheme: dark;
     --primary: #4d8fff;
     --text: #e8e8e8;
     --text-secondary: #a9a9b4;
@@ -40,8 +42,11 @@ body.dark {
 }
 
 /* The page itself never moves: no swiping it around, no bounce at the edges.
-   Two-finger zoom still works. If a screen is too short, only .content scrolls. */
+   Two-finger zoom still works. If a screen is too short, only .content scrolls.
+   iPhone Safari colors its top and bottom bars from this background. Don't make body
+   position: fixed: Safari then keeps the first color it saw, even after a theme change. */
 html {
+    background: var(--bg);
     height: 100%;
     overflow: hidden;
     overscroll-behavior: none;
@@ -54,15 +59,16 @@ body {
     color: var(--text);
     margin: 0;
     padding: 0;
-    position: fixed;
-    inset: 0;
+    position: relative;
+    z-index: 0; /* keeps the particles, at -1, in front of the background */
+    height: 100%;
     overflow: hidden;
     overscroll-behavior: none;
     touch-action: pinch-zoom;
     line-height: 1.5;
     font-size: 13px;
     font-weight: 400;
-    transition: background 0.2s, color 0.2s;
+    transition: color 0.2s;
 }
 
 .content::-webkit-scrollbar {
@@ -146,8 +152,8 @@ h1 {
     backdrop-filter: none;
 }
 
-body.dark .card.plain,
-body.dark .theme-toggle.plain {
+html.dark .card.plain,
+html.dark .theme-toggle.plain {
     background: rgba(14, 14, 20, 0.8);
 }
 
@@ -155,7 +161,7 @@ body.dark .theme-toggle.plain {
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
 
-body.dark .card:hover {
+html.dark .card:hover {
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
 }
 

@@ -1,13 +1,6 @@
-// Theme persistence
-(function () {
-    const saved = localStorage.getItem("theme");
-    if (saved === "dark" || saved === null) {
-        document.body.classList.add("dark");
-    }
-})();
-
+// The saved theme is applied in index.html, before the page is drawn
 function toggleTheme() {
-    const isDark = document.body.classList.toggle("dark");
+    const isDark = document.documentElement.classList.toggle("dark");
     localStorage.setItem("theme", isDark ? "dark" : "light");
 }
 
