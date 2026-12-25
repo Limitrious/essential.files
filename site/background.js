@@ -16,6 +16,7 @@
     const MIN_PARTICLES = 110000;
     const MAX_PARTICLES = 320000;
     const SPEED = 2.5;          // 1 = slow drift, 0 = frozen
+    const TITLE_DIM = 0.25;     // particle brightness behind the title; 1 = no dimming
     const GLASS = {
         refraction: 0.02,
         bevelDepth: 0.06,
@@ -41,7 +42,8 @@
         attribute vec4 seed;    // along, around, random, random
         attribute float sheet;
         uniform vec2 size;
-        uniform float time, scale, dark, boost;
+        uniform float time, scale, dark, boost, titleDim;
+        uniform vec4 title;     // centre and half size of the title, in screen pixels
         varying vec3 tone;
         varying float soft;
 
@@ -96,6 +98,11 @@
             strength = mix(strength, glow * 0.045, haze);
             vec3 light = mix(vec3(0.54, 0.53, 0.80), vec3(0.80, 0.78, 0.86), speck);
             vec3 ink = mix(vec3(0.62, 0.55, 0.26), vec3(0.75, 0.66, 0.35), speck) * 0.75;
+            // fade out softly around the title so it stays readable
+            vec2 screen = vec2(px, y) * size / scale;
+            float away = length(max(abs(screen - title.xy) - title.zw, 0.0));
+            strength *= mix(titleDim, 1.0, smoothstep(0.0, 40.0 + 2.0 * title.w, away));
+
             tone = mix(ink, light, dark) * strength * boost;
         }`;
 
@@ -139,6 +146,12 @@
 
     const uniform = name => gl.getUniformLocation(program, name);
     const uSize = uniform("size"), uTime = uniform("time"), uScale = uniform("scale"), uDark = uniform("dark"), uBoost = uniform("boost");
+    const uTitle = uniform("title");
+    gl.uniform1f(uniform("titleDim"), TITLE_DIM);
+
+    const titleText = document.createRange(); // the words only; the h1 itself is as wide as the card
+    titleText.selectNodeContents(document.querySelector("h1"));
+
     gl.enable(gl.BLEND);
 
     let scale = 1, count = 0, dark = true, paper = [0, 0, 0];
@@ -256,6 +269,9 @@
         gl.uniform1f(uScale, scale);
         gl.uniform1f(uDark, dark ? 1 : 0);
         gl.uniform1f(uBoost, 1 / Math.sqrt(QUALITY[quality].particles));
+        // measured every frame, so it follows scrolling, resizing and the font loading in
+        const box = titleText.getBoundingClientRect();
+        gl.uniform4f(uTitle, box.left + box.width / 2, box.top + box.height / 2, box.width / 2, box.height / 2);
         gl.drawArrays(gl.POINTS, 0, count);
 
         feedGlass();
