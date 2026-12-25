@@ -5,10 +5,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ESSENTIAL FILES</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="description" content="CS2 config, launch options, vibranceGUI, RawAccel and other files.">
+
+    <link rel="icon" href="site/icon.png" sizes="180x180" type="image/png">
+    <link rel="icon" href="site/icon.svg" sizes="any" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="site/icon.png">
+
+    <!-- Card shown when the link is shared (Discord etc.); these need full addresses -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ESSENTIAL FILES">
+    <meta property="og:description" content="CS2 config, launch options, vibranceGUI, RawAccel and other files.">
+    <meta property="og:url" content="https://limitrious.github.io/essential.files/">
+    <meta property="og:image" content="https://limitrious.github.io/essential.files/site/preview.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="ESSENTIAL FILES over crossing ribbons of violet particles">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="stylesheet" href="site/style.css">
 </head>
 
 <body>
+
+    <canvas id="particles" aria-hidden="true"></canvas>
 
     <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle dark mode">
         <span id="themeIcon">◐</span>
@@ -22,42 +41,30 @@
 
             <div class="row">
                 <span class="label">cs2 cfg</span>
-                <a class="value" href="autoexec.cfg" download>autoexec.cfg</a>
+                <a class="value" href="files/autoexec.cfg" download>autoexec.cfg</a>
             </div>
 
             <div class="row">
                 <span class="label">cs2 launch option</span>
-                <code class="code-block" onmousedown="startFade(this)" onmouseup="copyCode(this)"
+                <button class="code-block" type="button" onclick="copyCode(this)" title="Click to copy"
                     data-code="+exec autoexec.cfg -novid -high -nojoy -fullscreen">
-                +exec autoexec.cfg -novid -high -nojoy -fullscreen
-            </code>
+                    +exec autoexec.cfg -novid -high -nojoy -fullscreen
+                </button>
             </div>
 
             <div class="row">
                 <span class="label">cs2 video cfg</span>
-                <a class="value" href="1577465858.rar" download>1577465858.rar</a>
+                <a class="value" href="files/1577465858.rar" download>1577465858.rar</a>
             </div>
 
             <div class="row">
                 <span class="label">vibranceGUI</span>
-                <a class="value" href="vibranceGUI.exe" download>vibranceGUI.exe</a>
+                <a class="value" href="files/vibranceGUI.exe" download>vibranceGUI.exe</a>
             </div>
 
             <div class="row">
                 <span class="label">rawaccel</span>
-                <a class="value" href="RawAccel.zip" download>RawAccel.zip</a>
-            </div>
-
-            <div class="row">
-                <span class="label">openasar</span>
-                <a class="value" href="openasar_installer_stable.bat" download>openasar_installer_stable.bat</a>
-            </div>
-
-            <div class="row">
-                <span class="label">nvidia broadcast</span>
-                <a class="value"
-                    href="https://international.download.nvidia.com/Windows/broadcast/1.4.0.29/NVIDIA_Broadcast_v1.4.0.29.exe"
-                    download>NVIDIA_Broadcast.exe</a>
+                <a class="value" href="files/RawAccel.zip" download>RawAccel.zip</a>
             </div>
 
             <div class="row">
@@ -79,7 +86,9 @@
 
     </div>
 
-    <script src="script.js"></script>
+    <script src="site/script.js"></script>
+    <script src="site/liquidGL/liquidGL.js"></script>
+    <script src="site/background.js"></script>
 
 </body>
 

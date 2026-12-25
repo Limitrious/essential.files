@@ -28,15 +28,13 @@ function updateDateTime() {
     el.textContent = `${day} ${month} ${year} ${hours}:${minutes}:${seconds}:${milliseconds}`;
 }
 
-setInterval(updateDateTime, 50);
+// 110 rather than 100, so the last digit keeps changing instead of standing still
+setInterval(updateDateTime, 110);
 updateDateTime();
-
-function startFade(el) {
-    el.classList.add("fading");
-}
 
 function copyCode(el) {
     const code = el.dataset.code;
+    el.classList.add("fading");
 
     navigator.clipboard.writeText(code)
         .then(() => {
