@@ -140,12 +140,14 @@ h1 {
 }
 
 /* used instead of the glass when the page has to save performance */
-.card.plain {
+.card.plain,
+.theme-toggle.plain {
     background: rgba(247, 245, 240, 0.8);
     backdrop-filter: none;
 }
 
-body.dark .card.plain {
+body.dark .card.plain,
+body.dark .theme-toggle.plain {
     background: rgba(14, 14, 20, 0.8);
 }
 
@@ -239,9 +241,24 @@ a.value:hover {
     opacity: 1;
 }
 
+/* The arrows are drawn, not typed: iPhones show the typed ones as emoji.
+   The shape is a mask, so it takes the link's color. */
+.back-link::before,
+.source-link::before {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 5px;
+    background: currentColor;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' fill='none' stroke='%23000'%3E%3Cpath d='M.5 8.5l8-8M2.5.5h6v6'/%3E%3C/svg%3E");
+    -webkit-mask: var(--arrow) center / contain no-repeat;
+    mask: var(--arrow) center / contain no-repeat;
+}
+
+/* Same arrow, turned to point down and left */
 .back-link::before {
-    content: "↙ ";
-    font-size: 15px;
+    transform: rotate(180deg);
 }
 
 .source-link {
@@ -259,11 +276,6 @@ a.value:hover {
     opacity: 1;
 }
 
-.source-link::before {
-    content: "↗ ";
-    font-size: 15px;
-}
-
 #datetime {
     position: fixed;
     top: 23px;
@@ -275,10 +287,12 @@ a.value:hover {
 }
 
 .theme-toggle {
-    position: fixed;
+    pointer-events: auto !important; /* liquidGL switches clicks off on its glass */
+    position: absolute; /* not fixed, or liquidGL gives the button a canvas of its own; the page never moves anyway */
     top: 23px;
     left: 23px;
-    background: none;
+    background: var(--card-bg);
+    backdrop-filter: blur(4px);
     border: 1px solid var(--card-border);
     color: var(--text-secondary);
     font-size: 16px;

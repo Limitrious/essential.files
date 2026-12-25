@@ -1,4 +1,4 @@
-// Particle background + liquid glass card.
+// Particle background + liquid glass card and theme button.
 // Particles live on the four sheets in the vertex shader. Each one circles its sheet's
 // centre line, so they bunch up at the turning points and draw the bright edges.
 (function () {
@@ -24,6 +24,15 @@
         aberration: 0.08,
         frost: 1.3
     };
+    // The theme button is tiny, so the card's numbers would bend it out of shape
+    const BUTTON_GLASS = {
+        refraction: 0.008,
+        bevelDepth: 0.03,
+        bevelWidth: 0.3,
+        aberration: 0.08,
+        frost: 0.6
+    };
+    const GLASSES = [[".card", GLASS], [".theme-toggle", BUTTON_GLASS]];
 
     // If the page lags it moves down this list one line at a time, and stays there
     // until the next visit. The current line number is on the canvas as data-quality.
@@ -155,7 +164,7 @@
     gl.enable(gl.BLEND);
 
     let scale = 1, count = 0, dark = true, paper = [0, 0, 0];
-    let clock = 40, last = 0, lens = null;
+    let clock = 40, last = 0, lenses = [];
     let quality = 0, gaps = [], watched = 0, wait = 2000, firstGap = 0, watching = true;
 
     function resize() {
@@ -171,8 +180,8 @@
 
     function addGlass() {
         if (!window.liquidGL) return;
-        lens = liquidGL({
-            target: ".card",
+        lenses = GLASSES.map(([target, look]) => liquidGL({
+            target,
             snapshot: "#particles",
             engine: "webgl2",
             resolution: scale,
@@ -180,21 +189,23 @@
             shadow: false,
             specular: true,
             tint: tint(),
-            ...GLASS
-        });
+            ...look
+        }));
     }
 
     function setQuality(next) {
         quality = next;
         canvas.dataset.quality = quality;
         const level = QUALITY[quality];
-        if (level.glass && !lens) addGlass();
-        if (!level.glass && lens) {
-            lens.destroy();
-            lens = null;
+        if (level.glass && !lenses.length) addGlass();
+        if (!level.glass) {
+            lenses.forEach(lens => lens.destroy());
+            lenses = [];
         }
-        document.querySelector(".card").classList.toggle("plain", !level.glass);
-        if (lens) lens.options.frost = GLASS.frost * level.resolution;
+        for (const [target] of GLASSES) {
+            document.querySelector(target).classList.toggle("plain", !level.glass);
+        }
+        lenses.forEach((lens, i) => { lens.options.frost = GLASSES[i][1].frost * level.resolution; });
         resize();
     }
 
@@ -232,7 +243,7 @@
         dark = document.body.classList.contains("dark");
         const hex = getComputedStyle(document.body).getPropertyValue("--bg").trim();
         paper = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
-        if (lens && lens.renderer) lens.setTint(tint());
+        for (const lens of lenses) if (lens.renderer) lens.setTint(tint());
     }
 
     function tint() {
@@ -241,7 +252,7 @@
 
     // Hand the current frame to liquidGL so the glass bends the moving particles.
     function feedGlass() {
-        const renderer = lens && lens.renderer;
+        const renderer = lenses.length && lenses[0].renderer; // both pieces of glass share it
         if (!renderer || !renderer.backend || !renderer.hasTexture) return;
         if (renderer.textureWidth !== canvas.width || renderer.textureHeight !== canvas.height) {
             renderer.scaleFactor = scale;
